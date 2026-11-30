@@ -38,6 +38,7 @@ rust-lang-kotlin = { module = "io.github.kotlinmania:rust-lang-kotlin", version.
 [bundles]
 textwrap-commonMain = [
   "unicode-width",
+  "rust-lang-kotlin",
 ]
 rust-lang-commonMain = [
   "rust-lang-kotlin",
