@@ -199,8 +199,22 @@ class WordSeparatorsTest {
     fun separatorEquality() {
         assertEquals(WordSeparator.AsciiSpace, WordSeparator.AsciiSpace)
         assertEquals(WordSeparator.UnicodeBreakProperties, WordSeparator.UnicodeBreakProperties)
-        val custom1 = WordSeparator.Custom { listOf(Word.from(it)) }
-        val custom2 = WordSeparator.Custom { listOf(Word.from(it)) }
+        val sharedFn = WordSeparatorFunction { listOf(Word.from(it)) }
+        val custom1 = WordSeparator.Custom(sharedFn)
+        val custom2 = WordSeparator.Custom(sharedFn)
         assertNotEquals(custom1, custom2)
+        kotlin.test.assertFalse(custom1.eq(custom1))
+    }
+
+    @Test
+    fun unicodeVariationSelectorAndZwjClustersStayIntact() {
+        assertEquals(
+            toWords(listOf("❤️", "😂")),
+            WordSeparator.UnicodeBreakProperties.findWords("❤️😂").toList(),
+        )
+        assertEquals(
+            toWords(listOf("👨‍🦰", "👍🏽")),
+            WordSeparator.UnicodeBreakProperties.findWords("👨‍🦰👍🏽").toList(),
+        )
     }
 }

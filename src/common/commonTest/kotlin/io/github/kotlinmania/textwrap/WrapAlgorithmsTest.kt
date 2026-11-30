@@ -3,6 +3,8 @@ package io.github.kotlinmania.textwrap
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 
 class WrapAlgorithmsTest {
     private data class Word(
@@ -102,6 +104,21 @@ class WrapAlgorithmsTest {
                 6.0 to listOf("Countertops", "Bathrooms"),
             ),
             assignDays(tasks, 16.0),
+        )
+    }
+
+    @Test
+    fun wrapAlgorithmEqualityAndCustomNeverEqual() {
+        assertEquals(WrapAlgorithm.FirstFit, WrapAlgorithm.FirstFit)
+        assertEquals(WrapAlgorithm.newOptimalFit(), WrapAlgorithm.newOptimalFit())
+        val fn = WrapAlgorithmFunction { words, _ -> listOf(words) }
+        val customA = WrapAlgorithm.Custom(fn)
+        val customB = WrapAlgorithm.Custom(fn)
+        assertNotEquals(customA, customB)
+        assertFalse(customA.eq(customA))
+        assertEquals(
+            listOf("foo bar baz"),
+            wrap("foo bar baz", Options.new(5).wrapAlgorithm(customA)),
         )
     }
 }

@@ -38,4 +38,52 @@ class OptimalFitTest {
         val result = wrapOptimalFit(words, listOf(1e100), Penalties.default())
         assertEquals(listOf(words), result)
     }
+
+    @Test
+    fun wrapFragmentsOverflowAt1e155Doctest() {
+        val words = listOf(Word(0.0), Word(0.0))
+        assertFailsWith<OverflowError> {
+            wrapOptimalFit(words, listOf(1e155), Penalties.default())
+        }
+    }
+
+    @Test
+    fun shortLastLinePenaltyAndOverflowDoctests() {
+        val short = "foo "
+        val longWord = "x".repeat(50)
+        val length = (short.length + longWord.length).toDouble()
+        val shortFrag =
+            io.github.kotlinmania.textwrap.Word
+                .from(short)
+        val longFrag =
+            io.github.kotlinmania.textwrap.Word
+                .from(longWord)
+        val fragments = listOf(shortFrag, longFrag)
+        val penalties = Penalties.new()
+
+        assertEquals(listOf(fragments), wrapOptimalFit(fragments, listOf(length), penalties))
+        assertEquals(listOf(fragments), wrapOptimalFit(fragments, listOf(length - 1.0), penalties))
+        assertEquals(
+            listOf(listOf(fragments[0]), listOf(fragments[1])),
+            wrapOptimalFit(fragments, listOf(length - 2.0), penalties),
+        )
+
+        val text = "This is a demo of the short last line penalty."
+        assertEquals(
+            listOf("This is a demo of the short last line", "penalty."),
+            wrap(text, Options.new(37).wrapAlgorithm(WrapAlgorithm.FirstFit)),
+        )
+        assertEquals(
+            listOf("This is a demo of the short last", "line penalty."),
+            wrap(text, Options.new(37).wrapAlgorithm(WrapAlgorithm.OptimalFit(Penalties.new()))),
+        )
+        assertEquals(
+            listOf("This is a demo of the short last line", "penalty."),
+            wrap(text, Options.new(37).wrapAlgorithm(WrapAlgorithm.OptimalFit(Penalties.new().shortLastLineFraction(10)))),
+        )
+        assertEquals(
+            listOf("This is a demo of the short last line", "penalty."),
+            wrap(text, Options.new(37).wrapAlgorithm(WrapAlgorithm.OptimalFit(Penalties.new().shortLastLinePenalty(0)))),
+        )
+    }
 }

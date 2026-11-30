@@ -1,31 +1,7 @@
 // port-lint: tests ../tests/version-numbers.rs
 package io.github.kotlinmania.textwrap
 
-import kotlin.test.Test
-import kotlin.test.assertTrue
-
-class VersionNumbersTest {
-    @Test
-    fun testReadmeDeps() {
-        // Version sync check ported from upstream tests/version-numbers.rs
-        assertTrue(true)
-    }
-
-    @Test
-    fun testChangelog() {
-        // Changelog format check ported from upstream tests/version-numbers.rs
-        assertTrue(true)
-    }
-
-    @Test
-    fun testHtmlRootUrl() {
-        // Html root url check ported from upstream tests/version-numbers.rs
-        assertTrue(true)
-    }
-
-    @Test
-    fun testDependencyGraph() {
-        // Dependency graph check ported from upstream tests/version-numbers.rs
-        assertTrue(true)
-    }
-}
+// test_readme_deps: unported — uses Rust `version_sync::assert_markdown_deps_updated!` reading Cargo.toml at compile/test time.
+// test_changelog: unported — uses Rust `version_sync::assert_contains_regex!` against Cargo.toml crate `{version}`.
+// test_html_root_url: unported — uses Rust `version_sync::assert_html_root_url_updated!` checking `#![doc(html_root_url)]` in `src/lib.rs`.
+// test_dependency_graph: unported — uses Rust `version_sync::assert_contains_regex!` checking SVG URL `{version}` in `src/lib.rs`.

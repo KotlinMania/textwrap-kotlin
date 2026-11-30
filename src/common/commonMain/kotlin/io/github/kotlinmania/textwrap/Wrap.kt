@@ -1,6 +1,8 @@
 // port-lint: source wrap.rs
 package io.github.kotlinmania.textwrap
 
+import io.github.kotlinmania.rustlang.core.num.saturatingSub
+
 /**
  * Wrap a line of text at a given width.
  *
@@ -61,8 +63,8 @@ internal fun wrapSingleLineSlowPath(
     options: Options,
     lines: MutableList<String>,
 ) {
-    val initialWidth = (options.width - displayWidth(options.initialIndent)).coerceAtLeast(0)
-    val subsequentWidth = (options.width - displayWidth(options.subsequentIndent)).coerceAtLeast(0)
+    val initialWidth = options.width.saturatingSub(displayWidth(options.initialIndent))
+    val subsequentWidth = options.width.saturatingSub(displayWidth(options.subsequentIndent))
     val lineWidths = listOf(initialWidth, subsequentWidth)
 
     val words = options.wordSeparator.findWords(line).toList()
