@@ -236,11 +236,11 @@ fun <T : Fragment> wrapOptimalFit(
 
     val lines = mutableListOf<List<T>>()
     var pos = fragments.size
-    while (pos > 0) {
+    do {
         val prev = minima[pos].first
         lines.add(fragments.subList(prev, pos))
         pos = prev
-    }
+    } while (pos > 0)
     lines.reverse()
     return lines
 }

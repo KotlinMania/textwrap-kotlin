@@ -86,4 +86,16 @@ class OptimalFitTest {
             wrap(text, Options.new(37).wrapAlgorithm(WrapAlgorithm.OptimalFit(Penalties.new().shortLastLinePenalty(0)))),
         )
     }
+
+    @Test
+    fun wrapOptimalFitEmptyFragmentsReturnsSingleEmptyLine() {
+        assertEquals(
+            listOf(emptyList<Word>()),
+            wrapOptimalFit(emptyList<Word>(), listOf(10.0), Penalties.default()),
+        )
+        assertEquals(
+            listOf("foo", ""),
+            wrap("foo\n", Options.new(10).subsequentIndent("  ")),
+        )
+    }
 }

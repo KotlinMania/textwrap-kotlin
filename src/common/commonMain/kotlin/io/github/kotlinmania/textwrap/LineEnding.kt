@@ -1,8 +1,6 @@
 // port-lint: source line_ending.rs
 package io.github.kotlinmania.textwrap
 
-typealias Item = Pair<String, LineEnding?>
-
 /**
  * Line ending detection and conversion.
  *
