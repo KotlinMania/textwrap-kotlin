@@ -255,6 +255,14 @@ class Word(
  * Forcibly break words wider than [lineWidth] into smaller words.
  */
 fun breakWords(
+    words: List<Word>,
+    lineWidth: Int,
+): List<Word> = breakWords(words as Iterable<Word>, lineWidth)
+
+/**
+ * Forcibly break words wider than [lineWidth] into smaller words.
+ */
+fun breakWords(
     words: Iterable<Word>,
     lineWidth: Int,
 ): List<Word> {
