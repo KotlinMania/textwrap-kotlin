@@ -52,15 +52,19 @@ sealed class WordSeparator {
 
     /**
      * Find words using a custom word separator function.
+     *
+     * Note that [WordSeparator.Custom] values never compare equal, matching upstream Rust `PartialEq`.
      */
     class Custom(
         val separator: WordSeparatorFunction,
     ) : WordSeparator() {
         override fun findWords(line: String): Sequence<Word> = separator.findWords(line).asSequence()
 
+        override fun eq(other: WordSeparator): Boolean = false
+
         override fun clone(): WordSeparator = Custom(separator)
 
-        override fun equals(other: Any?): Boolean = this === other || (other is Custom && separator == other.separator)
+        override fun equals(other: Any?): Boolean = this === other
 
         override fun hashCode(): Int = separator.hashCode()
     }
@@ -134,6 +138,29 @@ private fun isCjk(ch: Char): Boolean =
 
 private fun isEmojiHigh(ch: Char): Boolean = ch.code in 0xd800..0xdbff
 
+private fun isBmpPictographicSymbol(ch: Char): Boolean = ch.code in 0x2600..0x27bf
+
+private fun consumeExtendingModifiers(
+    line: String,
+    startIdx: Int,
+): Int {
+    var idx = startIdx
+    val n = line.length
+    while (idx < n) {
+        val c = line[idx]
+        if (c in '\u0300'..'\u036f' || c in '\ufe00'..'\ufe0f') {
+            idx++
+            continue
+        }
+        if (c == '\ud83c' && idx + 1 < n && line[idx + 1].code in 0xdffb..0xdfff) {
+            idx += 2
+            continue
+        }
+        break
+    }
+    return idx
+}
+
 private fun findUnicodeLineBreaks(line: String): List<Int> {
     val breaks = mutableListOf<Int>()
     val n = line.length
@@ -205,8 +232,9 @@ private fun findUnicodeLineBreaks(line: String): List<Int> {
         }
 
         if (isCjk(ch)) {
-            if (i + 1 < n) {
-                val nextCh = line[i + 1]
+            val clusterEnd = consumeExtendingModifiers(line, i + 1)
+            if (clusterEnd < n) {
+                val nextCh = line[clusterEnd]
                 if (nextCh != WORD_JOINER &&
                     nextCh != ZERO_WIDTH_JOINER &&
                     nextCh != ' ' &&
@@ -214,15 +242,25 @@ private fun findUnicodeLineBreaks(line: String): List<Int> {
                     nextCh != '\n' &&
                     nextCh != '\r'
                 ) {
-                    breaks.add(i + 1)
+                    breaks.add(clusterEnd)
                 }
             }
-            i++
+            i = clusterEnd
             continue
         }
 
-        if (isEmojiHigh(ch) && i + 1 < n && line[i + 1].isLowSurrogate()) {
-            val emojiEnd = i + 2
+        if (isBmpPictographicSymbol(ch) || (isEmojiHigh(ch) && i + 1 < n && line[i + 1].isLowSurrogate())) {
+            var emojiEnd = if (isEmojiHigh(ch)) i + 2 else i + 1
+            emojiEnd = consumeExtendingModifiers(line, emojiEnd)
+            while (emojiEnd + 1 < n && line[emojiEnd] == ZERO_WIDTH_JOINER) {
+                val afterZwj = emojiEnd + 1
+                emojiEnd =
+                    if (isEmojiHigh(line[afterZwj]) && afterZwj + 1 < n && line[afterZwj + 1].isLowSurrogate()) {
+                        consumeExtendingModifiers(line, afterZwj + 2)
+                    } else {
+                        consumeExtendingModifiers(line, afterZwj + 1)
+                    }
+            }
             if (emojiEnd < n) {
                 val nextCh = line[emojiEnd]
                 if (nextCh != WORD_JOINER &&

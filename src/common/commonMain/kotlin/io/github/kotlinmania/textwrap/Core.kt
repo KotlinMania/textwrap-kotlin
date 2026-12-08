@@ -1,11 +1,12 @@
 // port-lint: source core.rs
 package io.github.kotlinmania.textwrap
 
+import io.github.kotlinmania.rustlang.core.ops.range.RangeInclusive
+import io.github.kotlinmania.rustlang.core.slice.len
 import io.github.kotlinmania.unicodewidth.unicodeWidth
 
-private const val CSI_FIRST = '\u001b'
-private const val CSI_SECOND = '['
-private val ANSI_FINAL_BYTE_RANGE = '\u0040'..'\u007e'
+private val CSI: Pair<Char, Char> = Pair('\u001b', '[')
+private val ANSI_FINAL_BYTE: RangeInclusive<Char> = RangeInclusive('@', '~', false)
 
 /**
  * Skip ANSI escape sequences.
@@ -19,7 +20,7 @@ internal fun skipAnsiEscapeSequence(
     ch: Char,
     chars: Iterator<Char>,
 ): Boolean {
-    if (ch != CSI_FIRST) {
+    if (ch != CSI.first) {
         return false
     }
 
@@ -28,10 +29,10 @@ internal fun skipAnsiEscapeSequence(
     }
 
     val next = chars.next()
-    if (next == CSI_SECOND) {
+    if (next == CSI.second) {
         while (chars.hasNext()) {
             val c = chars.next()
-            if (c in ANSI_FINAL_BYTE_RANGE) {
+            if (ANSI_FINAL_BYTE.contains(c)) {
                 break
             }
         }
@@ -39,7 +40,7 @@ internal fun skipAnsiEscapeSequence(
         var last = ']'
         while (chars.hasNext()) {
             val newChar = chars.next()
-            if (newChar == '\u0007' || (newChar == '\\' && last == CSI_FIRST)) {
+            if (newChar == '\u0007' || (newChar == '\\' && last == CSI.first)) {
                 break
             }
             last = newChar
@@ -140,21 +141,21 @@ class Word(
             var offset = 0
             var currentWidth = 0
 
-            while (charIdx < charList.size) {
+            while (charIdx < charList.len()) {
                 val startCharIdx = charIdx
                 val ch = charList[charIdx++]
 
-                if (ch == CSI_FIRST) {
-                    val subIterator = charList.subList(charIdx, charList.size).iterator()
+                if (ch == CSI.first) {
+                    val subIterator = charList.subList(charIdx, charList.len()).iterator()
                     if (skipAnsiEscapeSequence(ch, subIterator)) {
-                        val consumed = (charList.size - charIdx) - subIterator.asSequence().count()
+                        val consumed = (charList.len() - charIdx) - subIterator.asSequence().count()
                         charIdx += consumed
                         continue
                     }
                 }
 
                 val cw =
-                    if (ch.isHighSurrogate() && charIdx < charList.size && charList[charIdx].isLowSurrogate()) {
+                    if (ch.isHighSurrogate() && charIdx < charList.len() && charList[charIdx].isLowSurrogate()) {
                         val low = charList[charIdx++]
                         val codePoint = 0x10000 + ((ch.code - 0xD800) shl 10) + (low.code - 0xDC00)
                         chWidth(codePoint)
@@ -249,6 +250,14 @@ class Word(
         }
     }
 }
+
+/**
+ * Forcibly break words wider than [lineWidth] into smaller words.
+ */
+fun breakWords(
+    words: List<Word>,
+    lineWidth: Int,
+): List<Word> = breakWords(words as Iterable<Word>, lineWidth)
 
 /**
  * Forcibly break words wider than [lineWidth] into smaller words.

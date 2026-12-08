@@ -1,6 +1,10 @@
 // port-lint: source columns.rs
 package io.github.kotlinmania.textwrap
 
+import io.github.kotlinmania.rustlang.core.cmp.max
+import io.github.kotlinmania.rustlang.core.num.saturatingSub
+import io.github.kotlinmania.rustlang.core.slice.len
+
 /**
  * Wrap text into columns with a given total width.
  *
@@ -38,28 +42,26 @@ fun wrapColumns(
     val options = totalWidthOrOptions.copy()
 
     val innerWidth =
-        (
-            options.width -
-                displayWidth(leftGap) -
-                displayWidth(rightGap) -
-                displayWidth(middleGap) * (columns - 1)
-        ).coerceAtLeast(0)
+        options.width
+            .saturatingSub(displayWidth(leftGap))
+            .saturatingSub(displayWidth(rightGap))
+            .saturatingSub(displayWidth(middleGap) * (columns - 1))
 
-    val columnWidth = maxOf(innerWidth / columns, 1)
+    val columnWidth = max(innerWidth / columns, 1)
     options.width = columnWidth
     val lastColumnPadding = " ".repeat(innerWidth % columnWidth)
     val wrappedLines = wrap(text, options)
-    val linesPerColumn = wrappedLines.size / columns + if (wrappedLines.size % columns > 0) 1 else 0
+    val linesPerColumn = wrappedLines.len() / columns + if (wrappedLines.len() % columns > 0) 1 else 0
     val lines = mutableListOf<String>()
 
     for (lineNo in 0 until linesPerColumn) {
         val line = StringBuilder(leftGap)
         for (columnNo in 0 until columns) {
             val idx = lineNo + columnNo * linesPerColumn
-            if (idx < wrappedLines.size) {
+            if (idx < wrappedLines.len()) {
                 val columnLine = wrappedLines[idx]
                 line.append(columnLine)
-                val padding = (columnWidth - displayWidth(columnLine)).coerceAtLeast(0)
+                val padding = columnWidth.saturatingSub(displayWidth(columnLine))
                 line.append(" ".repeat(padding))
             } else {
                 line.append(" ".repeat(columnWidth))

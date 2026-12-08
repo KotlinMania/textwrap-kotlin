@@ -66,6 +66,8 @@ sealed class WrapAlgorithm {
 
     /**
      * Custom wrapping function.
+     *
+     * Note that [WrapAlgorithm.Custom] values never compare equal, matching upstream Rust `PartialEq`.
      */
     class Custom(
         val wrapper: WrapAlgorithmFunction,
@@ -75,9 +77,11 @@ sealed class WrapAlgorithm {
             lineWidths: List<Int>,
         ): List<List<Word>> = wrapper.wrap(words, lineWidths)
 
+        override fun eq(other: WrapAlgorithm): Boolean = false
+
         override fun clone(): WrapAlgorithm = Custom(wrapper)
 
-        override fun equals(other: Any?): Boolean = this === other || (other is Custom && wrapper == other.wrapper)
+        override fun equals(other: Any?): Boolean = this === other
 
         override fun hashCode(): Int = wrapper.hashCode()
     }

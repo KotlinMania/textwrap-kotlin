@@ -59,15 +59,19 @@ sealed class WordSplitter {
 
     /**
      * Use a custom function as the word splitter.
+     *
+     * Note that [WordSplitter.Custom] values never compare equal, matching upstream Rust `PartialEq`.
      */
     class Custom(
         val splitter: WordSplitterFunction,
     ) : WordSplitter() {
         override fun splitPoints(word: String): List<Int> = splitter.splitPoints(word)
 
+        override fun eq(other: WordSplitter): Boolean = false
+
         override fun clone(): WordSplitter = Custom(splitter)
 
-        override fun equals(other: Any?): Boolean = this === other || (other is Custom && splitter == other.splitter)
+        override fun equals(other: Any?): Boolean = this === other
 
         override fun hashCode(): Int = splitter.hashCode()
     }

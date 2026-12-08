@@ -1,6 +1,9 @@
 // port-lint: source wrap_algorithms/optimal_fit.rs
 package io.github.kotlinmania.textwrap
 
+import io.github.kotlinmania.rustlang.core.cell.RefCell
+import io.github.kotlinmania.rustlang.core.slice.len
+
 /**
  * Overflow error during the [wrapOptimalFit] computation.
  */
@@ -78,19 +81,27 @@ data class Penalties(
     }
 }
 
-private class LineNumbers {
-    private val numbers = mutableListOf(0)
-
+internal class LineNumbers private constructor(
+    private val lineNumbers: RefCell<MutableList<Int>>,
+) {
     fun <T> get(
         i: Int,
         minima: List<Pair<Int, T>>,
     ): Int {
-        while (numbers.size < i + 1) {
-            val pos = numbers.size
+        while (lineNumbers.borrow().use { it.value.len() } < i + 1) {
+            val pos = lineNumbers.borrow().use { it.value.len() }
             val lineNumber = 1 + get(minima[pos].first, minima)
-            numbers.add(lineNumber)
+            lineNumbers.borrowMut().use { it.value.add(lineNumber) }
         }
-        return numbers[i]
+        return lineNumbers.borrow().use { it.value[i] }
+    }
+
+    companion object {
+        fun new(size: Int): LineNumbers {
+            val numbers = ArrayList<Int>(size + 1)
+            numbers.add(0)
+            return LineNumbers(RefCell.new(numbers))
+        }
     }
 }
 
@@ -185,12 +196,12 @@ fun <T : Fragment> wrapOptimalFit(
         widths.add(width)
     }
 
-    val lineNumbers = LineNumbers()
+    val lineNumbers = LineNumbers.new(fragments.len())
 
     val minima =
-        onlineColumnMinima(0.0, widths.size) { minimaSoFar, i, j ->
+        onlineColumnMinima(0.0, widths.len()) { minimaSoFar, i, j ->
             val lineNumber = lineNumbers.get(i, minimaSoFar)
-            val lineW = if (lineNumber < lineWidths.size) lineWidths[lineNumber] else defaultLineWidth
+            val lineW = if (lineNumber < lineWidths.len()) lineWidths[lineNumber] else defaultLineWidth
             val targetWidth = lineW.coerceAtLeast(1.0)
 
             val lineSpanWidth =

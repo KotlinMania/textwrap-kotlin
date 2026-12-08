@@ -1,6 +1,9 @@
 // port-lint: source refill.rs
 package io.github.kotlinmania.textwrap
 
+import io.github.kotlinmania.rustlang.core.cmp.max
+import io.github.kotlinmania.rustlang.core.slice.len
+
 private val PREFIX_CHARS = charArrayOf(' ', '-', '+', '*', '>', '#', '/')
 
 /**
@@ -47,9 +50,9 @@ private fun rustLines(text: String): List<String> {
 fun unfill(text: String): Pair<String, Options> {
     val options = Options.new(0)
     val lines = rustLines(text)
-    for (idx in lines.indices) {
+    for (idx in 0 until lines.len()) {
         val line = lines[idx]
-        options.width = maxOf(options.width, displayWidth(line))
+        options.width = max(options.width, displayWidth(line))
         var startIdx = 0
         while (startIdx < line.length && line[startIdx] in PREFIX_CHARS) {
             startIdx++

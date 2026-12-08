@@ -59,4 +59,26 @@ struct TextwrapExportTests {
             "| sample      |              |",
         ])
     }
+
+    @Test("OptimalFit penalties, Word.breakApart, and custom strategies work across Swift Export")
+    func optimalFitPenaltiesAndWords() {
+        let text = "This is a demo of the short last line penalty."
+        let defaultOpt = Options.Companion.shared.new(width: 37)
+            .wrapAlgorithm(wrapAlgorithm: WrapAlgorithm.OptimalFit(penalties: Penalties.Companion.shared.new()))
+        #expect(wrap(text: text, options: defaultOpt) == [
+            "This is a demo of the short last",
+            "line penalty.",
+        ])
+
+        let relaxedPenalties = Penalties.Companion.shared.new().shortLastLinePenalty(shortLastLinePenalty: 0)
+        let relaxedOpt = Options.Companion.shared.new(width: 37)
+            .wrapAlgorithm(wrapAlgorithm: WrapAlgorithm.OptimalFit(penalties: relaxedPenalties))
+        #expect(wrap(text: text, options: relaxedOpt) == [
+            "This is a demo of the short last line",
+            "penalty.",
+        ])
+
+        let broken = breakWords(words: [Word.Companion.shared.from(word: "abcdef")], lineWidth: 2)
+        #expect(broken.map { $0.deref() } == ["ab", "cd", "ef"])
+    }
 }

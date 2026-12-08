@@ -75,8 +75,10 @@ class WordSplittersTest {
     fun wordSplittersEquality() {
         assertEquals(WordSplitter.HyphenSplitter, WordSplitter.HyphenSplitter)
         assertEquals(WordSplitter.NoHyphenation, WordSplitter.NoHyphenation)
-        val custom1 = WordSplitter.Custom { emptyList() }
-        val custom2 = WordSplitter.Custom { emptyList() }
+        val sharedFn = WordSplitterFunction { emptyList() }
+        val custom1 = WordSplitter.Custom(sharedFn)
+        val custom2 = WordSplitter.Custom(sharedFn)
         kotlin.test.assertNotEquals(custom1, custom2)
+        kotlin.test.assertFalse(custom1.eq(custom1))
     }
 }

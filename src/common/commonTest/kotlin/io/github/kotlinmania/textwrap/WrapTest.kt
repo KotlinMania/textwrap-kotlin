@@ -355,4 +355,34 @@ class WrapTest {
             wrap("$greenHello $blueWorld", 6),
         )
     }
+
+    @Test
+    fun readmeAndFuzzSlowPathEquivalence() {
+        val text = "textwrap: an efficient and powerful library for wrapping text."
+        assertEquals(
+            listOf(
+                "textwrap: an efficient",
+                "and powerful library for",
+                "wrapping text.",
+            ),
+            wrap(text, 28),
+        )
+        assertEquals(
+            listOf(
+                "textwrap: an efficient and",
+                "powerful library for",
+                "wrapping text.",
+            ),
+            wrap(text, Options.new(28).wrapAlgorithm(WrapAlgorithm.FirstFit)),
+        )
+
+        val shortLine = "short sample"
+        val opts = Options.new(40)
+        assertEquals(fill(shortLine, opts), fuzzFillSlowPath(shortLine, opts))
+        val fastLines = mutableListOf<String>()
+        val slowLines = mutableListOf<String>()
+        Fuzzing.wrapSingleLine(shortLine, opts, fastLines)
+        Fuzzing.wrapSingleLineSlowPath(shortLine, opts, slowLines)
+        assertEquals(fastLines, slowLines)
+    }
 }
