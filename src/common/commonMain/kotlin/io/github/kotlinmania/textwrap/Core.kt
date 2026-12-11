@@ -1,9 +1,10 @@
 // port-lint: source core.rs
 package io.github.kotlinmania.textwrap
 
+import io.github.kotlinmania.rustlang.core.char.RustChar
 import io.github.kotlinmania.rustlang.core.ops.range.RangeInclusive
 import io.github.kotlinmania.rustlang.core.slice.len
-import io.github.kotlinmania.unicodewidth.unicodeWidth
+import io.github.kotlinmania.unicodewidth.width
 
 private val CSI: Pair<Char, Char> = Pair('\u001b', '[')
 private val ANSI_FINAL_BYTE: RangeInclusive<Char> = RangeInclusive('@', '~', false)
@@ -53,12 +54,12 @@ internal fun skipAnsiEscapeSequence(
 /**
  * Returns the column display width of a single character.
  */
-internal fun chWidth(ch: Char): Int = ch.code.unicodeWidth() ?: 0
+internal fun chWidth(ch: Char): Int = RustChar.fromU32(ch.code.toUInt())?.width() ?: 0
 
 /**
  * Returns the column display width of a Unicode scalar code point.
  */
-internal fun chWidth(codePoint: Int): Int = codePoint.unicodeWidth() ?: 0
+internal fun chWidth(codePoint: Int): Int = RustChar.fromU32(codePoint.toUInt())?.width() ?: 0
 
 /**
  * Compute the display width of [text] while skipping over ANSI escape sequences.
