@@ -1,7 +1,8 @@
 // port-lint: tests core.rs
 package io.github.kotlinmania.textwrap
 
-import io.github.kotlinmania.unicodewidth.unicodeWidth
+import io.github.kotlinmania.rustlang.core.char.RustChar
+import io.github.kotlinmania.unicodewidth.width
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -44,10 +45,10 @@ class CoreTest {
 
     @Test
     fun emojisHaveCorrectWidth() {
-        assertEquals(1, '#'.code.unicodeWidth())
-        assertEquals(1, '©'.code.unicodeWidth())
-        assertEquals(2, 0x1F60A.unicodeWidth())
-        assertEquals(2, 0x1F602.unicodeWidth())
+        assertEquals(1, RustChar('#'.code.toUInt()).width())
+        assertEquals(1, RustChar('©'.code.toUInt()).width())
+        assertEquals(2, RustChar(0x1F60Au).width())
+        assertEquals(2, RustChar(0x1F602u).width())
         assertEquals(1, displayWidth("#"))
         assertEquals(1, displayWidth("©"))
         assertEquals(2, displayWidth("😊"))

@@ -12,6 +12,7 @@ serialization = "1.13.0"
 datetime = "0.8.0"
 collectionsImmutable = "0.5.2"
 rustLang = "0.3.5"
+unicodeWidth = "0.1.5"
 
 [plugins]
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "androidKmp" }
@@ -27,7 +28,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 kotlinx-benchmark-runtime = { module = "org.jetbrains.kotlinx:kotlinx-benchmark-runtime", version.ref = "kotlinxBenchmark" }
 
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
-unicode-width = { module = "io.github.kotlinmania:unicode-width-kotlin", version = "0.1.3" }
+unicode-width = { module = "io.github.kotlinmania:unicode-width-kotlin", version.ref = "unicodeWidth" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
